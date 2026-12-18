@@ -1,0 +1,13 @@
+{
+  "name": "ccaf-30-dias",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "sync": "cap sync android" },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@fontsource/red-hat-display": "^5.0.0",
+    "@fontsource/red-hat-text": "^5.0.0"
+  },
+  "devDependencies": { "@capacitor/cli": "^7.0.0" }
+}
