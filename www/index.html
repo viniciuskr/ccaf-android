@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCA-F em 30 dias</title>
+<meta name="claude:search" content="App de estudos no estilo Duolingo para a certificação Claude Certified Architect – Foundations. Uma lição por dia com cartões de teoria e um quiz de múltipla escolha, trilha de 30 dias, sequência de dias e XP. Cobre agentes, Claude Code, prompts, MCP e contexto, e termina com um simulado.">
+
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#070f26);--panel:light-dark(#fff,#0f1c3d);--ink:light-dark(#0b1f4b,#e9eefb);--mute:light-dark(#5a6889,#9aa8c9);--line:light-dark(#dde3f0,#22325c);--band:#0b1f4b;--acc:#e0115f;--ok:#0f9d74;--bad:#d93a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:0;border-radius:16px;padding:14px 20px;min-height:52px;font-weight:700;font-size:17px;background:var(--acc);color:#fff;box-shadow:0 4px 0 #9c0b42;width:100%}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9c0b42}
+.btn:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:22px 16px 26px}
+.wrap{max-width:640px;margin:0 auto}
+header h1{font-size:clamp(32px,8vw,44px);font-weight:900}
+header p{margin:6px 0 18px;color:#b9c6e6}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#14295e;border-radius:16px;padding:12px}
+.stat b{display:flex;align-items:center;gap:6px;font:900 28px "Red Hat Display",sans-serif}
+.stat span{font-size:13px;color:#b9c6e6}
+.stat svg{width:22px;height:22px;flex:none}
+.doms{margin-top:16px;display:grid;gap:8px}
+.dom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px;color:#d6def3}
+.dom i{grid-column:1/-1;height:8px;border-radius:8px;background:#22397a;overflow:hidden;display:block}
+.dom i u{display:block;height:100%;border-radius:8px}
+</style>
+<header>
+  <div class="wrap">
+    <h1>CCA-F em 30 dias</h1>
+    <p>Claude Certified Architect – Foundations · uma lição por dia</p>
+    <div class="stats">
+      <div class="stat"><b id="sStreak"><svg viewBox="0 0 24 24"><path fill="#ff7a1a" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg>0</b><span>dias seguidos</span></div>
+      <div class="stat"><b id="sXp"><svg viewBox="0 0 24 24"><path fill="#ffd84a" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>0</b><span>XP</span></div>
+      <div class="stat"><b id="sDone">0/30</b><span>lições</span></div>
+    </div>
+    <div class="doms" id="doms"></div>
+  </div>
+</header>
+
+<style>
+main{padding:8px 16px 40px}
+.sec{margin:28px 0 8px;display:flex;align-items:center;gap:10px}
+.sec em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.sec h2{font-size:20px}
+.path{display:grid;gap:14px;padding:6px 0}
+.node{display:flex;align-items:center;gap:14px;background:none;border:0;padding:0;text-align:left;width:min(100%,380px)}
+.node:nth-child(4n+2){margin-left:12%}.node:nth-child(4n+3){margin-left:24%}.node:nth-child(4n){margin-left:12%}
+.dot{flex:none;width:68px;height:62px;border-radius:50%;display:grid;place-items:center;font:900 22px "Red Hat Display",sans-serif;color:#fff;background:var(--c);box-shadow:0 6px 0 color-mix(in srgb,var(--c),#000 35%)}
+.node.locked .dot,.node.wait .dot{background:var(--line);color:var(--mute);box-shadow:0 6px 0 color-mix(in srgb,var(--line),#000 18%)}
+.node.open .dot{outline:4px solid color-mix(in srgb,var(--c),transparent 65%);outline-offset:5px}
+.node.done .dot svg{width:30px;height:30px}
+.node .lbl b{display:block;font-weight:700;line-height:1.25}
+.node .lbl small{color:var(--mute);font-size:13px}
+.node.locked{cursor:default}
+.free{margin-top:32px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.free small{display:block;color:var(--mute);font-size:13px}
+.sw{flex:none;width:52px;height:30px;border-radius:30px;border:0;background:var(--line);position:relative}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true]::after{left:25px}
+.note{margin-top:18px;font-size:13px;color:var(--mute)}
+.note a{color:inherit}
+.sync{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+<main class="wrap">
+  <div id="path"></div>
+  <div class="free">
+    <div><b>Modo livre</b><small>Libera todas as lições, sem esperar o dia seguinte</small></div>
+    <button class="sw" id="free" role="switch" aria-checked="false" aria-label="Modo livre"></button>
+  </div>
+  <p class="sync" id="sync">Progresso salvo neste aparelho.</p>
+  <p class="note">Conteúdo montado a partir dos resumos públicos do guia oficial do exame (5 domínios, 6 cenários; 60 questões, nota mínima 720 de 1000). Use junto com o guia oficial e o simulado da Anthropic.</p>
+</main>
+
+<style>
+#lesson{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10}
+#lesson.on{display:flex}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;max-width:640px;width:100%;margin:0 auto}
+.x{border:0;background:none;width:44px;height:44px;border-radius:12px;font-size:26px;color:var(--mute)}
+.bar{flex:1;height:14px;border-radius:14px;background:var(--line);overflow:hidden}
+.bar u{display:block;height:100%;background:var(--ok);border-radius:14px;transition:width .3s}
+.body{flex:1;overflow-y:auto;padding:8px 16px 24px}
+.body .wrap{display:grid;gap:16px}
+.tag{font-size:13px;font-weight:700;color:var(--c)}
+.body h2{font-size:clamp(26px,6vw,34px)}
+.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:18px;padding:18px 18px 18px 16px}
+.card h3{font-size:20px;margin-bottom:8px}
+.card p{margin:0}
+.key{background:var(--c);color:#fff;border-radius:18px;padding:16px 18px;font-weight:700}
+.key small{display:block;font-weight:500;opacity:.85;font-size:13px;margin-bottom:4px}
+.q{font-size:19px;font-weight:700;line-height:1.35}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:14px 16px;text-align:left;min-height:52px;box-shadow:0 3px 0 var(--line);line-height:1.4}
+.opt.sel{border-color:#1f7ae0;background:color-mix(in srgb,#1f7ae0,var(--panel) 88%)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok),var(--panel) 85%)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad),var(--panel) 85%)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.foot{border-top:1px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:var(--panel)}
+.foot.ok{background:color-mix(in srgb,var(--ok),var(--panel) 82%);border-color:transparent}
+.foot.no{background:color-mix(in srgb,var(--bad),var(--panel) 82%);border-color:transparent}
+.foot .wrap{display:grid;gap:10px}
+.fb b{font:900 20px "Red Hat Display",sans-serif;display:block}
+.foot.ok .fb b{color:var(--ok)}.foot.no .fb b{color:var(--bad)}
+.foot.ok .btn{background:var(--ok);box-shadow:0 4px 0 #08664b}
+.foot.no .btn{background:var(--bad);box-shadow:0 4px 0 #8f2121}
+.res{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:20px}
+.big{font:900 64px "Red Hat Display",sans-serif;color:var(--c)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:700}
+.review{width:100%;text-align:left;display:grid;gap:10px}
+.review div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px}
+.review div b{color:var(--bad)}
+</style>
+<section id="lesson" aria-modal="true" role="dialog">
+  <div class="top">
+    <button class="x" id="close" aria-label="Sair da lição">×</button>
+    <div class="bar"><u id="prog" style="width:0"></u></div>
+  </div>
+  <div class="body"><div class="wrap" id="lbody"></div></div>
+  <div class="foot" id="foot"><div class="wrap" id="lfoot"></div></div>
+</section>
+
+<script src="lessons.js"></script>
+<script>
+{
+const KEY = "ccaf30.v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const today = () => ymd(new Date());
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); };
+const DOM = Object.fromEntries(DOMAINS.map(d => [d.id, d]));
+const ALL = [...LESSONS, EXAM];
+const colorOf = l => l.dom ? DOM[l.dom].c : "#0b1f4b";
+const CHECK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
+
+// ── estado ──
+const blank = () => ({ done: {}, xp: 0, streak: 0, last: "", free: false });
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+
+let db = null, ref = null, synced = false, writing = Promise.resolve();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (ref && synced) {
+    const copy = JSON.parse(JSON.stringify(S));
+    writing = writing.then(() => ref.set(copy)).catch(() => { $("sync").textContent = "Não consegui sincronizar agora; o progresso segue salvo neste navegador."; });
+  }
+}
+function merge(r) {
+  const out = blank();
+  const days = new Set([...Object.keys(S.done), ...Object.keys(r.done || {})]);
+  for (const k of days) {
+    const a = S.done[k], b = (r.done || {})[k];
+    if (!a || !b) { out.done[k] = a || b; continue; }
+    out.done[k] = { score: Math.max(a.score, b.score), of: a.of || b.of, date: a.date < b.date ? a.date : b.date };
+  }
+  out.xp = Math.max(S.xp || 0, r.xp || 0);
+  const newer = (r.last || "") > (S.last || "") ? r : S;
+  out.streak = newer.streak || 0; out.last = newer.last || "";
+  out.free = !!(S.free || r.free);
+  return out;
+}
+(async () => {
+  try {
+    if (!window.claude?.use) return;
+    const [u, d] = await Promise.all([claude.use("user"), claude.use("db")]);
+    if (!u || !d) return;
+    const id = await u.id();
+    if (!id) return;
+    db = d; ref = db.doc("data/users/" + id + "/progress");
+    ref.onSnapshot(snap => {
+      if (snap.metadata?.fromCache && !synced) return;
+      const before = JSON.stringify(S);
+      if (snap.exists) S = merge(snap.data());
+      const first = !synced; synced = true;
+      $("sync").textContent = "Progresso sincronizado com sua conta.";
+      if (JSON.stringify(S) !== before) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} renderHome(); }
+      if (first && (!snap.exists || JSON.stringify(snap.data()) !== JSON.stringify(S))) save();
+    }, () => {});
+  } catch (e) {}
+})();
+
+// ── home ──
+function status(n) {
+  if (S.done[n]) return "done";
+  if (n === 1) return "open";
+  const prev = S.done[n - 1];
+  if (!prev) return "locked";
+  if (S.free || prev.date < today()) return "open";
+  return "wait";
+}
+function streakNow() { return (S.last === today() || S.last === yesterday()) ? S.streak : 0; }
+
+function renderHome() {
+  $("sStreak").lastChild.textContent = streakNow();
+  $("sXp").lastChild.textContent = S.xp;
+  $("sDone").textContent = Object.keys(S.done).length + "/30";
+  $("free").setAttribute("aria-checked", S.free);
+  $("doms").innerHTML = DOMAINS.map(d => {
+    const ls = LESSONS.filter(l => l.dom === d.id), k = ls.filter(l => S.done[l.d]).length;
+    return `<div class="dom"><span>${esc(d.name)}</span><span>${d.w}% · ${k}/${ls.length}</span><i><u style="width:${k / ls.length * 100}%;background:${d.c}"></u></i></div>`;
+  }).join("");
+  const groups = [...DOMAINS.map(d => ({ h: d.name, w: d.w + "% do exame", ls: LESSONS.filter(l => l.dom === d.id) })), { h: "Reta final", w: "todos os domínios", ls: [EXAM] }];
+  $("path").innerHTML = groups.map(g => `<div class="sec"><h2>${esc(g.h)}</h2><em>${esc(g.w)}</em></div><div class="path">${g.ls.map(l => {
+    const st = status(l.d), r = S.done[l.d];
+    const sub = st === "done" ? `Acertos: ${r.score}/${r.of} · revisar` : st === "open" ? "Disponível agora" : st === "wait" ? "Libera amanhã" : "Bloqueada";
+    const inner = st === "done" ? CHECK : st === "open" ? l.d : LOCK;
+    return `<button class="node ${st}" data-d="${l.d}" style="--c:${colorOf(l)}" ${st === "locked" || st === "wait" ? 'aria-disabled="true"' : ""}><span class="dot">${inner}</span><span class="lbl"><b>Dia ${l.d} · ${esc(l.t)}</b><small>${sub}</small></span></button>`;
+  }).join("")}</div>`).join("");
+}
+
+$("path").addEventListener("click", e => {
+  const b = e.target.closest(".node"); if (!b) return;
+  const n = +b.dataset.d, st = status(n);
+  if (st === "open" || st === "done") start(n);
+});
+$("free").addEventListener("click", () => { S.free = !S.free; save(); renderHome(); });
+
+// ── lição ──
+let run = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const prep = q => { const idx = shuffle(q.o.map((_, i) => i)); return { q: q.q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a), e: q.e, dom: q.dom }; };
+
+function start(n) {
+  const l = ALL.find(x => x.d === n);
+  let qs;
+  if (n === 30) qs = shuffle(LESSONS.flatMap(x => x.q.map(q => ({ ...q, dom: x.dom })))).slice(0, EXAM.n).map(prep);
+  else qs = l.q.map(q => prep({ ...q, dom: l.dom }));
+  run = { d: n, phase: n === 30 ? "quiz" : "cards", ci: 0, qs, queue: qs.map((_, i) => i), miss: [], firstOk: 0, sel: null, checked: false };
+  $("lesson").classList.add("on"); document.body.style.overflow = "hidden";
+  draw();
+}
+function close() { run = null; $("lesson").classList.remove("on"); document.body.style.overflow = ""; renderHome(); }
+$("close").addEventListener("click", close);
+
+function draw() {
+  const l = ALL.find(x => x.d === run.d), c = colorOf(l);
+  $("lesson").style.setProperty("--c", c);
+  const body = $("lbody"), foot = $("lfoot"), f = $("foot");
+  f.className = "foot";
+  if (run.phase === "cards") {
+    const n = l.cards.length;
+    $("prog").style.width = (run.ci / (n + l.q.length + 1)) * 100 + "%";
+    const card = run.ci < n ? `<div class="card"><h3>${esc(l.cards[run.ci].h)}</h3><p>${esc(l.cards[run.ci].p)}</p></div>` : `<div class="key"><small>Guarde isto</small>${esc(l.key)}</div>`;
+    body.innerHTML = `<span class="tag">Dia ${l.d} · ${esc(DOM[l.dom].name)}</span><h2>${esc(l.t)}</h2>${card}<small style="color:var(--mute)">Teoria ${Math.min(run.ci + 1, n + 1)} de ${n + 1}</small>`;
+    foot.innerHTML = `<button class="btn" id="go">${run.ci < n ? "Continuar" : "Começar o quiz"}</button>`;
+    $("go").onclick = () => { if (run.ci < n) run.ci++; else run.phase = "quiz"; draw(); };
+    return;
+  }
+  if (run.phase === "quiz") {
+    const total = run.qs.length, solved = total - run.queue.length;
+    const pre = run.d === 30 ? 0 : l.cards.length + 1, all = pre + total;
+    $("prog").style.width = ((pre + solved) / all) * 100 + "%";
+    const qi = run.queue[0], q = run.qs[qi];
+    body.innerHTML = `<span class="tag">${run.d === 30 ? "Simulado · " + esc(DOM[q.dom].name) : run.miss.includes(qi) ? "Revisão do erro" : "Quiz do dia " + l.d}</span><p class="q">${esc(q.q)}</p><div class="opts">${q.o.map((o, i) => {
+      let cls = "opt";
+      if (run.checked) { if (i === q.a) cls += " right"; else if (i === run.sel) cls += " wrong"; }
+      else if (i === run.sel) cls += " sel";
+      return `<button class="${cls}" data-i="${i}" ${run.checked ? "disabled" : ""}>${esc(o)}</button>`;
+    }).join("")}</div>`;
+    body.querySelectorAll(".opt").forEach(b => b.onclick = () => { run.sel = +b.dataset.i; draw(); });
+    if (!run.checked) {
+      foot.innerHTML = `<button class="btn" id="go" ${run.sel === null ? "disabled" : ""}>Verificar</button>`;
+      $("go").onclick = check;
+    } else {
+      const ok = run.sel === q.a;
+      f.className = "foot " + (ok ? "ok" : "no");
+      foot.innerHTML = `<div class="fb"><b>${ok ? "Mandou bem!" : "Resposta certa: " + esc(q.o[q.a])}</b>${esc(q.e)}</div><button class="btn" id="go">Continuar</button>`;
+      $("go").onclick = next;
+    }
+    return;
+  }
+  // resultado
+  $("prog").style.width = "100%";
+  const total = run.qs.length, pct = Math.round(run.firstOk / total * 100);
+  const isExam = run.d === 30, pass = pct >= 72;
+  const missed = run.miss.map(i => run.qs[i]);
+  body.innerHTML = `<div class="res"><h2>${isExam ? (pass ? "Pronto para a prova!" : "Quase lá") : "Lição concluída!"}</h2><div class="big">${run.firstOk}/${total}</div><div class="chips"><span class="chip">${pct}% de primeira</span><span class="chip">+${run.gain} XP</span><span class="chip">Sequência: ${streakNow()}</span></div>${isExam ? `<p>${pass ? "Acima de 72%, a referência da nota mínima (720/1000). Faça também o simulado oficial." : "A nota mínima equivale a cerca de 72%. Revise os domínios das questões que você errou e refaça o simulado."}</p>` : ""}${missed.length ? `<div class="review"><b>Para revisar</b>${missed.map(q => `<div><b>${esc(q.q)}</b><br>${esc(q.o[q.a])}</div>`).join("")}</div>` : ""}</div>`;
+  foot.innerHTML = `<button class="btn" id="go">Voltar à trilha</button>`;
+  $("go").onclick = close;
+}
+
+function check() {
+  if (run.sel === null) return;
+  const qi = run.queue[0], q = run.qs[qi];
+  run.checked = true;
+  if (run.sel === q.a) { if (!run.miss.includes(qi)) run.firstOk++; }
+  else if (!run.miss.includes(qi)) run.miss.push(qi);
+  draw();
+}
+function next() {
+  const qi = run.queue.shift(), q = run.qs[qi];
+  if (run.sel !== q.a) run.queue.push(qi);
+  run.sel = null; run.checked = false;
+  if (!run.queue.length) finish();
+  draw();
+}
+function finish() {
+  const n = run.d, prev = S.done[n], t = today();
+  const gain = prev ? 0 : run.firstOk * 10 + 20;
+  S.xp += gain;
+  S.done[n] = prev ? { score: Math.max(prev.score, run.firstOk), of: run.qs.length, date: prev.date } : { score: run.firstOk, of: run.qs.length, date: t };
+  if (S.last !== t) { S.streak = S.last === yesterday() ? S.streak + 1 : 1; S.last = t; }
+  run.gain = gain; run.phase = "done";
+  save();
+}
+
+document.addEventListener("keydown", e => {
+  if (!run) return;
+  if (e.key === "Escape") return close();
+  if (run.phase === "quiz" && !run.checked && /^[1-4]$/.test(e.key)) { run.sel = +e.key - 1; draw(); }
+  else if (e.key === "Enter" && !e.target.closest("button")) $("go")?.click();
+});
+
+// Preserva a lição em andamento se a página recarregar.
+function boot(d) { renderHome(); if (d?.run) { run = d.run; $("lesson").classList.add("on"); document.body.style.overflow = "hidden"; draw(); } }
+window.claude?.hot?.snapshot(() => ({ run }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CCA-F 30 dias</string>
+    <string name="title_activity_main">CCA-F 30 dias</string>
+    <string name="package_name">dev.vini.ccaf30</string>
+    <string name="custom_url_scheme">dev.vini.ccaf30</string>
+</resources>
